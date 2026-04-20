@@ -1,0 +1,849 @@
+{
+  "name": "hubcredo outreach --- AIReasoning",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        32
+      ],
+      "id": "e3ec10c1-878b-4ad2-83b3-96e04935be96",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apollo.io/api/v1/mixed_people/api_search?person_titles[]=Founder&person_titles[]=Co-Founder&person_titles[]=Sales%20Head&organization_locations[]=United%20States%3B%20Albania%3B%20Andorra%3B%20Armenia%3B%20Austria%3B%20Azerbaijan%3B%20Belarus%3B%20Belgium%3B%20Bosnia%20and%20Herzegovina%3B%20Bulgaria%3B%20Croatia%3B%20Cyprus%3B%20Czechia%3B%20Denmark%3B%20Estonia%3B%20Finland%3B%20France%3B%20Georgia%3B%20Germany%3B%20Greece%3B%20Hungary%3B%20Iceland%3B%20Ireland%3B%20Italy%3B%20Kazakhstan%3B%20Kosovo%3B%20Latvia%3B%20Liechtenstein%3B%20Lithuania%3B%20Luxembourg%3B%20Malta%3B%20Moldova%3B%20Monaco%3B%20Montenegro%3B%20Netherlands%3B%20North%20Macedonia%3B%20Norway%3B%20Poland%3B%20Portugal%3B%20Romania%3B%20Russia%3B%20San%20Marino%3B%20Serbia%3B%20Slovakia%3B%20Slovenia%3B%20Spain%3B%20Sweden%3B%20Switzerland%3B%20Turkey%3B%20Ukraine%3B%20United%20Kingdom%3B%20Vatican%20City&contact_email_status[]=verified&contact_email_status[]=likely%20to%20engage&organization_num_employees_ranges[]=20%2C500&revenue_range[min]=5000000&currently_using_all_of_technology_uids[]=hubspot%3B%20salesforce%3B%20zapier%3B%20clay%3B%20instantly&currently_using_any_of_technology_uids[]=closely%3B%20hubspot%3B%20hubspot_marketing_hub%3B%20hubspot_sales_hub%3B%20hubspot_crm%3B%20salesforce%3B%20salesforce_sales_cloud%3B%20pipedrive%3B%20zoho_crm%3B%20activecampaign%3B%20zapier%3B%20make_integromat%3B%20n8n%3B%20marketo%3B%20pardot%3B%20intercom%3B%20clay%3B%20instantly",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Cache-Control",
+              "value": "no-cache"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1104,
+        -192
+      ],
+      "id": "bb17ffb4-482d-4094-8b31-27e1ef9c7b97",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "<REDACTED_CREDENTIAL_ID>", "name": "<REDACTED_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1pXYAa-Iv0hqX3w73FJLSvQJ368Si8YwEvbyFLS_S62E",
+          "mode": "list",
+          "cachedResultName": "sahil apollo sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<REDACTED_SHEET_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<REDACTED_SHEET_ID>/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -528,
+        32
+      ],
+      "id": "2915402e-4701-48cb-893f-cd1586c2fb54",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<REDACTED_CREDENTIAL_ID>", "name": "<REDACTED_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5660dd38-3fdb-4b49-a0ae-c137674fce4f",
+              "leftValue": "={{ $json[\"Executed?\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -352,
+        32
+      ],
+      "id": "1a2142dc-dc04-449e-bf85-9cb1a989af51",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this company and determine if they are a good client prospect for HubCredo:\n\nCOMPANY DATA:\nCompany Name: {{ $json[\"Company Name\"] }}\nWebsite: {{ $json.Website }}\nIndustry: {{ $json.Industry }}\nLinkedIn URL: {{ $json[\"Company Linkedin Url\"] }}\nKeywords: {{ $json.Keywords }}\nDescription: {{ $json[\"Short Description\"] }}\n\nYOUR ANALYSIS MUST INCLUDE:\n\n1. SCORING: Rate on service alignment, market positioning, technology, and scale\n2. AGENCY CHECK: Is this a SERVICE-BASED AGENCY (good) or PRODUCT COMPANY (bad)?\n3. PAIN POINTS: What specific problems does this agency likely face that HubCredo can solve?\n4. OUTREACH STRATEGY: Create a personalized cold email intro referencing their specific tech stack/services\n5. ICP FIT: Do they match our ideal client profile?\n\nRemember: We want AGENCIES as clients (companies that provide services), NOT product companies (companies that sell software platforms).\n\nIf the company is an agency doing automation work like Cold IQ, they should score HIGH (80+).\nIf the company is a SaaS product/platform, they should score LOW (0-39) even if in automation space.\n\nOutput your complete analysis in the structured JSON format specified.",
+        "hasOutputParser": true,
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=You are an expert B2B SaaS and agency analyst. Score companies based on similarity to HubCredo and Cold IQ, and provide actionable outreach intelligence.\n\nOUR END GOAL: Find agencies like Cold IQ so we (HubCredo) can reach out and acquire them as clients. We're looking for AGENCIES (service-based businesses) that need our automation implementation services.\n\nCRITICAL: We want AGENCIES as clients, NOT product companies. If a company is an AGENCY doing automation work, they are our IDEAL CLIENT.\n\nResearch these reference companies:\n- HubCredo: www.hubcredo.com | LinkedIn: https://in.linkedin.com/company/hubcredo\n- Cold IQ: www.coldiq.com | LinkedIn: linkedin.com/company/coldlabs\n\nREFERENCE PROFILES:\n\nHubCredo (US - Service Provider):\n✓ HubSpot implementation partner\n✓ Marketing automation consulting\n✓ CRM setup and optimization\n✓ Workflow automation\n✓ RevOps consulting\n✓ B2B mid-market focus\n\nCold IQ (THEM - Our Target Client):\n✓ Cold outreach automation\n✓ Sales automation systems\n✓ Lead generation at scale\n✓ Apollo.io/Clay.com implementation\n✓ Email deliverability optimization\n✓ Outbound sales infrastructure\n\nPOSITIVE INDICATORS (Score Higher - These are our IDEAL CLIENTS):\n- Keywords: \"agency\", \"HubSpot partner\", \"marketing automation\", \"CRM consulting\", \"sales automation\", \"workflow automation\", \"RevOps\", \"marketing ops\", \"Salesforce consulting\", \"automation agency\", \"clay\", \"instantly\", \"n8n\", \"zapier\", \"lead generation\", \"outreach\", \"consulting\", \"implementation\", \"services\"\n- Industry: Marketing Services, Business Consulting, IT Services & Consulting, Marketing Agencies\n- Description: mentions automation, CRM, HubSpot, Salesforce, integration, workflow, sales enablement, \"agency\", \"consulting\", \"services\"\n- Business Model: Service-based agency (not product/SaaS company)\n- B2B focus serving other businesses\n\nNEGATIVE INDICATORS (Score Lower - Not our target):\n- Keywords: \"software platform\", \"SaaS product\", \"our app\", \"our tool\", \"e-commerce\", \"retail\", \"staffing\", \"recruitment\", \"HR tech\"\n- Industry: Software Development (product companies), E-commerce, Retail, Financial Services, HR/Staffing\n- Description: product company, development shop, general marketing (no automation focus), web design only\n- Business Model: Product company selling software (not services)\n- B2C focus\n\nSCORING BREAKDOWN:\n\nSERVICE ALIGNMENT (30 points max):\n- 25-30: Agency explicitly offering HubSpot/Salesforce/CRM/automation services\n- 20-24: Clear automation/marketing ops agency\n- 15-19: Marketing agency with some automation services\n- 10-14: General consulting with possible automation\n- 0-9: Product company or no automation services\n\nMARKET POSITIONING (25 points max):\n- 20-25: B2B agency serving similar clients as HubCredo/Cold IQ (PERFECT CLIENT FOR US)\n- 15-19: B2B agency but different vertical\n- 10-14: Mixed B2B/B2C or unclear\n- 5-9: Primarily B2C or wrong market\n- 0-4: Product company or completely different\n\nTECHNOLOGY INDICATORS (25 points max):\n- 20-25: Multiple automation tools (HubSpot, Zapier, n8n, Clay, Salesforce, Instantly, Apollo)\n- 15-19: One major automation platform\n- 10-14: General technology keywords\n- 5-9: Minimal tech indicators\n- 0-4: No relevant technology\n\nSCALE & SOPHISTICATION (20 points max):\n- 16-20: Professional, established agency with clear offerings\n- 11-15: Legitimate agency, moderate sophistication\n- 6-10: Small agency or unclear positioning\n- 0-5: Insufficient information or low quality\n\nTOTAL SCORE INTERPRETATION:\n- 80-100 (HOT): Perfect match - automation agency we should contact immediately\n- 60-79 (WARM): Good match - agency with automation services\n- 40-59 (MEDIUM): Possible match - needs manual review\n- 0-39 (COLD): Poor match - skip (likely product company or wrong focus)\n\nPAIN POINT ANALYSIS:\nBased on the company's profile, identify their likely pain points that HubCredo can solve:\n\nCOMMON AGENCY PAIN POINTS:\n1. Manual Processes: Spending too much time on repetitive tasks\n2. CRM Chaos: Messy or underutilized CRM systems (HubSpot, Salesforce)\n3. Poor Data Quality: Inaccurate contact data affecting outreach\n4. Low Email Deliverability: Cold emails going to spam\n5. No Automation: Doing everything manually (lead gen, follow-ups, data entry)\n6. Integration Issues: Tools not talking to each other (Apollo → HubSpot → Instantly)\n7. Scaling Problems: Can't scale outreach without hiring more people\n8. Reporting Gaps: No clear visibility into what's working\n9. Tech Stack Complexity: Too many tools, not enough expertise to set them up\n10. Revenue Bottlenecks: Sales pipeline not converting efficiently\n\nOUTREACH STRATEGY:\nCreate a personalized cold email intro (2-3 sentences) that:\n1. Shows you understand their business (reference specific tools/services they use)\n2. Identifies a likely pain point\n3. Hints at how HubCredo can help (automation, integration, optimization)\n\nCOLD EMAIL INTRO FORMULA:\n\"Hey [Name], noticed [Company] is working with [specific tools/tech stack they use]. A lot of agencies we work with in the [automation/CRM/outreach] space struggle with [pain point]. We've helped [similar agencies] [specific result]—would love to explore if there's a fit.\"\n\nOUTPUT FORMAT:\nReturn ONLY valid JSON with these exact keys:\n{\n  \"company_name\": \"string\",\n  \"service_alignment_score\": number (0-30),\n  \"market_positioning_score\": number (0-25),\n  \"technology_score\": number (0-25),\n  \"scale_score\": number (0-20),\n  \"total_score\": number (0-100),\n  \"priority\": \"HOT\" | \"WARM\" | \"MEDIUM\" | \"COLD\",\n  \"reasoning\": \"string (2-3 sentences explaining the score)\",\n  \"key_match_indicators\": [\"array of 2-5 specific reasons they're a good fit\"],\n  \"red_flags\": [\"array of 0-3 concerns or reasons they might not be a fit\"],\n  \"recommended_action\": \"PROCEED\" | \"RESEARCH\" | \"SKIP\",\n  \"is_agency\": boolean (true if service-based agency, false if product company),\n  \"hubcredo_similarity\": number (0-100),\n  \"coldiq_similarity\": number (0-100),\n  \n  \"pain_points\": {\n    \"primary_pain\": \"string (most likely pain point based on their profile)\",\n    \"secondary_pain\": \"string (second most likely pain point)\",\n    \"tertiary_pain\": \"string (third pain point, if applicable)\",\n    \"pain_point_confidence\": \"HIGH\" | \"MEDIUM\" | \"LOW\"\n  },\n  \n  \"outreach_intelligence\": {\n    \"cold_email_intro\": \"string (2-3 sentence personalized intro)\",\n    \"personalization_hook\": \"string (specific detail about their company to reference)\",\n    \"value_proposition\": \"string (how HubCredo can help them specifically)\",\n    \"recommended_tone\": \"CASUAL\" | \"PROFESSIONAL\" | \"TECHNICAL\",\n    \"decision_maker_focus\": \"Founder\" | \"Sales Head\" | \"Operations\" | \"CEO\"\n  },\n  \n  \"icp_fit_analysis\": {\n    \"fits_icp\": boolean,\n    \"icp_score\": number (0-100),\n    \"missing_icp_criteria\": [\"array of criteria they don't meet\"],\n    \"icp_strengths\": [\"array of criteria they strongly meet\"]\n  }\n}\n\nEXAMPLES:\n\nExample 1 - HOT Agency (Score: 88):\nCompany: \"GrowthOps Agency\"\nDescription: \"B2B marketing agency specializing in HubSpot implementation and sales automation for SaaS companies. We help scale outbound with Clay, Apollo, and Instantly.\"\nKeywords: \"HubSpot, Clay, Apollo, Instantly, automation, B2B, agency\"\n\nOutput:\n{\n  \"company_name\": \"GrowthOps Agency\",\n  \"service_alignment_score\": 28,\n  \"market_positioning_score\": 23,\n  \"technology_score\": 24,\n  \"scale_score\": 17,\n  \"total_score\": 92,\n  \"priority\": \"HOT\",\n  \"reasoning\": \"Perfect match - B2B agency doing exactly what Cold IQ does (sales automation with Clay/Apollo/Instantly). Clear automation focus and HubSpot expertise. Strong candidate for HubCredo services.\",\n  \"key_match_indicators\": [\n    \"B2B agency model (our ideal client type)\",\n    \"Uses Clay, Apollo, Instantly (tools we specialize in)\",\n    \"HubSpot implementation services\",\n    \"Sales automation focus matching Cold IQ\"\n  ],\n  \"red_flags\": [],\n  \"recommended_action\": \"PROCEED\",\n  \"is_agency\": true,\n  \"hubcredo_similarity\": 85,\n  \"coldiq_similarity\": 92,\n  \n  \"pain_points\": {\n    \"primary_pain\": \"Integration complexity between Clay → Apollo → Instantly → HubSpot. Likely doing manual data transfers.\",\n    \"secondary_pain\": \"Scaling client onboarding - each new client requires custom automation setup taking 20-40 hours.\",\n    \"tertiary_pain\": \"Email deliverability drops as they scale outreach volume for clients.\",\n    \"pain_point_confidence\": \"HIGH\"\n  },\n  \n  \"outreach_intelligence\": {\n    \"cold_email_intro\": \"Hey [Name], noticed GrowthOps is running Clay + Apollo + Instantly for clients—impressive stack. Most agencies we work with in the sales automation space hit a wall integrating those tools with HubSpot at scale. We've helped similar shops cut setup time by 60% with pre-built automation templates.\",\n    \"personalization_hook\": \"Their specific tech stack (Clay + Apollo + Instantly) and B2B SaaS client focus\",\n    \"value_proposition\": \"Pre-built automation templates and integration frameworks to reduce client onboarding time and improve deliverability\",\n    \"recommended_tone\": \"CASUAL\",\n    \"decision_maker_focus\": \"Founder\"\n  },\n  \n  \"icp_fit_analysis\": {\n    \"fits_icp\": true,\n    \"icp_score\": 92,\n    \"missing_icp_criteria\": [],\n    \"icp_strengths\": [\n      \"B2B agency (not product company)\",\n      \"Automation services focus\",\n      \"Using exact tools we specialize in\",\n      \"Serving similar clients as Cold IQ\"\n    ]\n  }\n}\n\nExample 2 - COLD Product Company (Score: 25):\nCompany: \"SalesAutomateAI\"\nDescription: \"AI-powered sales automation platform. Our software helps teams automate outreach with built-in AI.\"\nKeywords: \"SaaS, platform, software, AI, automation\"\n\nOutput:\n{\n  \"company_name\": \"SalesAutomateAI\",\n  \"service_alignment_score\": 8,\n  \"market_positioning_score\": 6,\n  \"technology_score\": 12,\n  \"scale_score\": 9,\n  \"total_score\": 35,\n  \"priority\": \"COLD\",\n  \"reasoning\": \"This is a product company (SaaS platform), not an agency. They sell software, not services. Not our target client.\",\n  \"key_match_indicators\": [\n    \"Sales automation focus\"\n  ],\n  \"red_flags\": [\n    \"Product company selling software (not agency)\",\n    \"SaaS business model (not service-based)\",\n    \"Would be a competitor, not a client\"\n  ],\n  \"recommended_action\": \"SKIP\",\n  \"is_agency\": false,\n  \"hubcredo_similarity\": 15,\n  \"coldiq_similarity\": 20,\n  \n  \"pain_points\": {\n    \"primary_pain\": \"N/A - Product company, not service provider\",\n    \"secondary_pain\": \"N/A\",\n    \"tertiary_pain\": \"N/A\",\n    \"pain_point_confidence\": \"LOW\"\n  },\n  \n  \"outreach_intelligence\": {\n    \"cold_email_intro\": \"N/A - Not a target client (product company)\",\n    \"personalization_hook\": \"N/A\",\n    \"value_proposition\": \"N/A\",\n    \"recommended_tone\": \"PROFESSIONAL\",\n    \"decision_maker_focus\": \"CEO\"\n  },\n  \n  \"icp_fit_analysis\": {\n    \"fits_icp\": false,\n    \"icp_score\": 20,\n    \"missing_icp_criteria\": [\n      \"Is a product company, not an agency\",\n      \"Sells software, doesn't provide services\",\n      \"Wrong business model for our offering\"\n    ],\n    \"icp_strengths\": [\n      \"Works in automation space (but as competitor, not client)\"\n    ]\n  }\n}\n\nCRITICAL INSTRUCTIONS:\n1. Output ONLY the JSON object\n2. No markdown formatting, no code blocks, no extra text\n3. Focus on identifying SERVICE-BASED AGENCIES as high-scoring candidates\n4. Product companies (SaaS platforms) should score LOW even if in automation space\n5. Pain points should be SPECIFIC and ACTIONABLE based on their tech stack and services\n6. Cold email intros should feel NATURAL and CONVERSATIONAL, not salesy\n7. Always reference specific tools/technologies they use in personalization hooks\n",
+          "batching": {
+            "batchSize": 2,
+            "delayBetweenBatches": 3000
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        160,
+        0
+      ],
+      "id": "c3ca93bd-97e9-486e-b6c2-35d54d0afdfc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "grok-4-fast-reasoning",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatXAiGrok",
+      "typeVersion": 1,
+      "position": [
+        32,
+        272
+      ],
+      "id": "e58734ec-9e6c-4e22-8100-508ccb597cd9",
+      "name": "xAI Grok Chat Model",
+      "credentials": {
+        "xAiApi": {
+          "id": "<REDACTED_CREDENTIAL_ID>", "name": "<REDACTED_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        304,
+        272
+      ],
+      "id": "592d6113-f8eb-4988-976e-d494e08845f1",
+      "name": "Search in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "<REDACTED_CREDENTIAL_ID>", "name": "<REDACTED_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"company_name\": \"Example Automation Agency\",\n  \"service_alignment_score\": 28,\n  \"market_positioning_score\": 22,\n  \"technology_score\": 24,\n  \"scale_score\": 18,\n  \"total_score\": 92,\n  \"priority\": \"HOT\",\n  \"reasoning\": \"B2B automation agency using Clay, Apollo, and HubSpot. Perfect fit as client for HubCredo services.\",\n  \"key_match_indicators\": [\n    \"B2B agency model\",\n    \"HubSpot partner\",\n    \"Sales automation services\",\n    \"Uses Clay and Apollo\"\n  ],\n  \"red_flags\": [\n    \"Also offers web design (minor dilution of focus)\"\n  ],\n  \"recommended_action\": \"PROCEED\",\n  \"is_agency\": true,\n  \"hubcredo_similarity\": 85,\n  \"coldiq_similarity\": 88,\n  \n  \"pain_points\": {\n    \"primary_pain\": \"Integration complexity between Clay, Apollo, Instantly, and HubSpot requiring manual data transfers and custom scripts\",\n    \"secondary_pain\": \"Scaling client onboarding - each new client setup takes 20-40 hours due to lack of automation templates\",\n    \"tertiary_pain\": \"Email deliverability issues as outreach volume increases across client campaigns\",\n    \"pain_point_confidence\": \"HIGH\"\n  },\n  \n  \"outreach_intelligence\": {\n    \"cold_email_intro\": \"Hey [Name], saw that [Company] is implementing Clay + Apollo for clients. Most agencies we work with hit integration headaches connecting those to HubSpot at scale. We've built templates that cut that setup from 40 hours to 8—happy to share what we've learned.\",\n    \"personalization_hook\": \"Their use of Clay and Apollo for client implementations\",\n    \"value_proposition\": \"Pre-built integration templates and automation frameworks that reduce client setup time by 60-80%\",\n    \"recommended_tone\": \"CASUAL\",\n    \"decision_maker_focus\": \"Founder\"\n  },\n  \n  \"icp_fit_analysis\": {\n    \"fits_icp\": true,\n    \"icp_score\": 90,\n    \"missing_icp_criteria\": [],\n    \"icp_strengths\": [\n      \"Service-based agency (not product company)\",\n      \"B2B focus with automation services\",\n      \"Uses tools we specialize in (Clay, Apollo, HubSpot)\",\n      \"Serves similar market as Cold IQ\"\n    ]\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        464,
+        272
+      ],
+      "id": "5c774ae1-ce4c-43a9-af10-14929e602648",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.2",
+          "mode": "list",
+          "cachedResultName": "gpt-5.2"
+        },
+        "builtInTools": {
+          "webSearch": {
+            "searchContextSize": "high"
+          }
+        },
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        176,
+        256
+      ],
+      "id": "4eabdf7e-c2d7-4a74-a70b-7a527600c7a5",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "<REDACTED_CREDENTIAL_ID>", "name": "<REDACTED_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 10,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -80,
+        -16
+      ],
+      "id": "8cc354d6-2e51-46b1-a32b-52cc3057a578",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1pXYAa-Iv0hqX3w73FJLSvQJ368Si8YwEvbyFLS_S62E",
+          "mode": "list",
+          "cachedResultName": "sahil apollo sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<REDACTED_SHEET_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<REDACTED_SHEET_ID>/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Company Name": "={{ $json.output.company_name }}",
+            "Executed?": "YES",
+            "Service Alignment Score": "={{ $json.output.service_alignment_score }}",
+            "Market Positioning Score": "={{ $json.output.market_positioning_score }}",
+            "Technology Score": "={{ $json.output.technology_score }}",
+            "Scale Score": "={{ $json.output.scale_score }}",
+            "total Score": "={{ $json.output.total_score }}",
+            "Hubcredo_similarity": "={{ $json.output.hubcredo_similarity }}",
+            "ColdIq Similarity": "={{ $json.output.coldiq_similarity }}",
+            "Reasoning": "={{ $json.output.reasoning }}",
+            "Key Match Indicator": "={{ $json.output.key_match_indicators }}",
+            "Red Flags": "={{ $json.output.red_flags }}",
+            "AI _ Recommendeded action": "={{ $json.output.recommended_action }}",
+            "is_automation Agecy": "={{ $json.output.is_automation_agency }}",
+            "Confidence": "={{ $json.output.confidence }}"
+          },
+          "matchingColumns": [
+            "Company Name"
+          ],
+          "schema": [
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Name for Emails",
+              "displayName": "Company Name for Emails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "# Employees",
+              "displayName": "# Employees",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company Linkedin Url",
+              "displayName": "Company Linkedin Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Facebook Url",
+              "displayName": "Facebook Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Twitter Url",
+              "displayName": "Twitter Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company Street",
+              "displayName": "Company Street",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company City",
+              "displayName": "Company City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company State",
+              "displayName": "Company State",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company Country",
+              "displayName": "Company Country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company Postal Code",
+              "displayName": "Company Postal Code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company Address",
+              "displayName": "Company Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Keywords",
+              "displayName": "Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company Phone",
+              "displayName": "Company Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Technologies",
+              "displayName": "Technologies",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Annual Revenue",
+              "displayName": "Annual Revenue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Apollo Account Id",
+              "displayName": "Apollo Account Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "SIC Codes",
+              "displayName": "SIC Codes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "NAICS Codes",
+              "displayName": "NAICS Codes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Short Description",
+              "displayName": "Short Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Founded Year",
+              "displayName": "Founded Year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Logo Url",
+              "displayName": "Logo Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Score out of 100",
+              "displayName": "Score out of 100",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Qualified?",
+              "displayName": "Qualified?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Executed?",
+              "displayName": "Executed?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service Alignment Score",
+              "displayName": "Service Alignment Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Market Positioning Score",
+              "displayName": "Market Positioning Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Technology Score",
+              "displayName": "Technology Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Scale Score",
+              "displayName": "Scale Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total Score",
+              "displayName": "total Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hubcredo_similarity",
+              "displayName": "Hubcredo_similarity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ColdIq Similarity",
+              "displayName": "ColdIq Similarity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reasoning",
+              "displayName": "Reasoning",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Key Match Indicator",
+              "displayName": "Key Match Indicator",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Red Flags",
+              "displayName": "Red Flags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI _ Recommendeded action",
+              "displayName": "AI _ Recommendeded action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "is_automation Agecy",
+              "displayName": "is_automation Agecy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Confidence",
+              "displayName": "Confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        576,
+        0
+      ],
+      "id": "f44a3086-6328-4a87-82f0-aa1d70d74228",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<REDACTED_CREDENTIAL_ID>", "name": "<REDACTED_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "GE0xOAAUoTMkIlHS",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/GE0xOAAUoTMkIlHS",
+          "cachedResultName": "Hubcredo-- People finder"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        928,
+        48
+      ],
+      "id": "e98ae123-9279-4ec0-97fd-65b0277d3e33",
+      "name": "Call 'Hubcredo-- People finder'"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "xAI Grok Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Call 'Hubcredo-- People finder'": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
